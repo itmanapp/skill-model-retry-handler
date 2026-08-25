@@ -1,20 +1,17 @@
 ---
 name: model-retry-handler
-version: "1.0.0"
+version: "1.1.0"
 author: Hermes Agent
 license: MIT
-description: 自動處理模型提供商失敗與空回應，6分鐘後重試
-trigger: 任務中出現 model provider failed、Empty response from model 等錯誤
+description: 自動處理 model provider failed 與 Empty response from model 等提供商層級錯誤——每 6 分鐘重試最多 6 次，之後改為 66 分鐘長等待循環，直到成功或用戶介入
 metadata:
-  hermes:
-    tags: [reliability, provider, retry, error-handling]
-    related_skills: []
+  tags: reliability, provider, retry, error-handling
 ---
 
 # Model Retry Handler Skill
 
 ## When to Use
-Use this skill when a model provider returns transient failures like `model provider failed` or `Empty response from model`. It implements automatic retry with a 6-minute delay, up to 3 attempts, preserving conversation context.
+Use this skill when a model provider returns transient failures like `model provider failed` or `Empty response from model`. It implements automatic retry with a 6-minute delay, up to 6 short attempts, then a 66-minute long wait before restarting the short-retry cycle — preserving conversation context throughout, until success or manual intervention.
 
 ## 觸發條件
 - 模型回應出現 `model provider failed`
@@ -75,7 +72,7 @@ async def call_with_retry(prompt, context):
 
 ## 驗證方式
 1. 模擬 provider 失敗 → 確認 6 分鐘後自動重試
-2. 連續 3 次失敗 → 確認停止並通知用戶
+2. 連續 6 次短重試失敗 → 確認進入 66 分鐘長等待，且計數器重置後重新開始短重試循環
 3. 成功重試 → 確認任務正常繼續
 
 ## 注意事項
